@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@CrossOrigin("http://localhost:5173/")
+@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:5173/"})
 @RequestMapping("/v1/user")
 public class EmployeeController {
     @Autowired

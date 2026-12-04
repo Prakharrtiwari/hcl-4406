@@ -1,10 +1,13 @@
-import './App.css'
-import { useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import Navbar from './component/Navbar'
-import Login from './component/Login'
-import Registeration from './component/Registeration'
-import Attendance from './component/Attendance'
+import './App.css';
+import { useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Navbar from './component/Navbar';
+import Login from './component/Login';
+import Registeration from './component/Registeration';
+import Dashboard from './component/Dashboard';
+import Employees from './component/Employees';
+import Attendance from './component/Attendance';
+import Payroll from './component/Payroll';
 
 function App() {
   const [user, setUser] = useState(() => {
@@ -29,35 +32,51 @@ function App() {
   return (
     <BrowserRouter>
       <Navbar user={user} onLogout={handleLogout} />
-      <div className="container">
-        <Routes>
-          {/* If user is logged in, default is attendance; otherwise login */}
-          <Route path="/" element={<Navigate to={user ? "/attendance" : "/login"} replace />} />
-
-          {/* Login page */}
-          <Route
-            path="/login"
-            element={user ? <Navigate to="/attendance" replace /> : <Login onLoginSuccess={handleLogin} />}
-          />
-
-          {/* Registration page */}
-          <Route
-            path="/registeration"
-            element={<Registeration />}
-          />
-
-          {/* Attendance page: ONLY accessible after login */}
-          <Route
-            path="/attendance"
-            element={user ? <Attendance user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />}
-          />
-
-          {/* Catch-all route */}
-          <Route path="*" element={<Navigate to={user ? "/attendance" : "/login"} replace />} />
-        </Routes>
-      </div>
+      <Routes>
+        <Route
+          path="/"
+          element={<Navigate to={user ? '/dashboard' : '/login'} replace />}
+        />
+        <Route
+          path="/login"
+          element={
+            user ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Login onLoginSuccess={handleLogin} />
+            )
+          }
+        />
+        <Route path="/registeration" element={<Registeration />} />
+        <Route
+          path="/dashboard"
+          element={
+            user ? <Dashboard user={user} /> : <Navigate to="/login" replace />
+          }
+        />
+        <Route
+          path="/employees"
+          element={user ? <Employees /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/attendance"
+          element={
+            user ? <Attendance user={user} /> : <Navigate to="/login" replace />
+          }
+        />
+        <Route
+          path="/payroll"
+          element={
+            user ? <Payroll user={user} /> : <Navigate to="/login" replace />
+          }
+        />
+        <Route
+          path="*"
+          element={<Navigate to={user ? '/dashboard' : '/login'} replace />}
+        />
+      </Routes>
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
+export default App;

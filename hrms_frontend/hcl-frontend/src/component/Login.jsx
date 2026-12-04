@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import 'bootstrap/dist/css/bootstrap.min.css';
+import { loginEmployee } from '../services/api';
 
 function Login({ onLoginSuccess }) {
   const [empid, setEmpid] = useState('');
@@ -15,91 +15,97 @@ function Login({ onLoginSuccess }) {
     setLoading(true);
 
     try {
-      const url = `http://localhost:8080/v1/user/login?empid=${encodeURIComponent(empid)}&password=${encodeURIComponent(password)}`;
-      const response = await fetch(url, {
-        method: 'POST'
-      });
+      const result = await loginEmployee(empid, password);
+      const text = typeof result === 'string' ? result : JSON.stringify(result);
 
-      const result = await response.text();
-
-      if (result.toLowerCase().includes('success')) {
+      if (text.toLowerCase().includes('success')) {
         const userData = { emp_id: Number(empid) };
         if (onLoginSuccess) {
           onLoginSuccess(userData);
         } else {
           localStorage.setItem('user', JSON.stringify(userData));
         }
-        alert('Login Successful!');
-        navigate('/attendance');
+        navigate('/dashboard');
       } else {
-        setErrorMsg(result || 'Login failed. Please check your credentials.');
+        setErrorMsg(text || 'Invalid Employee ID or Password.');
       }
     } catch (err) {
-      console.error(err);
-      setErrorMsg('Could not connect to backend server. Make sure hrmsDatabase is running.');
+      setErrorMsg(
+        err.message || 'Could not reach API Gateway (8080). Ensure microservices are running.'
+      );
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="container mt-5" style={{ maxWidth: '420px' }}>
-      <div className="card shadow-sm text-start border-0">
-        <div className="card-header bg-primary text-white text-center py-3">
-          <h4 className="mb-0 fw-bold">Employee Login</h4>
-          <small className="text-light">Login with your Employee ID to mark attendance</small>
-        </div>
-        <div className="card-body p-4">
+    <div className="auth-wrapper">
+      <div className="hrms-card auth-card">
+        <div className="hrms-card-body p-4 p-md-5">
+          <div className="text-center mb-4">
+            <span className="hrms-brand-badge mb-3" style={{ width: 44, height: 44, fontSize: '1.1rem' }}>
+              HR
+            </span>
+            <h3 className="fw-bold mb-1">Welcome back</h3>
+            <p className="text-muted small mb-0">
+              Sign in with your Employee ID to access Attendance & Payroll
+            </p>
+          </div>
+
           {errorMsg && (
-            <div className="alert alert-danger" role="alert">
+            <div className="alert alert-danger py-2 small" role="alert">
               {errorMsg}
             </div>
           )}
 
           <form onSubmit={handleLogin}>
             <div className="mb-3">
-              <label htmlFor="inputEmpId" className="form-label font-weight-bold">
+              <label htmlFor="inputEmpId" className="form-label">
                 Employee ID
               </label>
               <input
                 type="number"
                 className="form-control"
                 id="inputEmpId"
-                placeholder="Enter Employee ID (e.g. 101)"
+                placeholder="e.g. 101"
                 value={empid}
                 onChange={(e) => setEmpid(e.target.value)}
                 required
               />
             </div>
 
-            <div className="mb-3">
-              <label htmlFor="inputPassword" className="form-label font-weight-bold">
+            <div className="mb-4">
+              <label htmlFor="inputPassword" className="form-label">
                 Password
               </label>
               <input
                 type="password"
                 className="form-control"
                 id="inputPassword"
-                placeholder="Password"
+                placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
             </div>
 
-            <button type="submit" className="btn btn-primary w-100 py-2 fw-bold mb-3" disabled={loading}>
-              {loading ? 'Logging in...' : 'Login'}
+            <button
+              type="submit"
+              className="btn btn-primary w-100 py-2"
+              disabled={loading}
+            >
+              {loading ? 'Signing in...' : 'Sign In'}
             </button>
-
-            <div className="text-center pt-2 border-top">
-              <small className="text-muted">
-                Don't have an account?{' '}
-                <Link to="/registeration" className="text-primary fw-bold text-decoration-none">
-                  Register here
-                </Link>
-              </small>
-            </div>
           </form>
+
+          <div className="text-center mt-4 pt-3 border-top">
+            <small className="text-muted">
+              New employee?{' '}
+              <Link to="/registeration" className="fw-semibold text-decoration-none">
+                Create an account
+              </Link>
+            </small>
+          </div>
         </div>
       </div>
     </div>
